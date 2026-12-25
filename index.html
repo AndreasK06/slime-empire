@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
-<meta name="build" content="9.0.1">
+<meta name="build" content="9.0.2">
 <script>
 // install as an app: works offline and opens full screen from the home screen
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -8405,7 +8405,8 @@ function setupTouchTaps(){
   document.addEventListener('pointercancel',()=>{ down=null; },true);
   document.addEventListener('pointerup',e=>{ const d=down; down=null; if(!d||e.pointerId!==d.id||d.b.disabled||!d.b.isConnected) return;
     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14) return; blockGhost(e.clientX,e.clientY); d.b.click(); },true);
-  document.addEventListener('click',e=>{ if(!e.isTrusted) return;
+  // on window, so it runs before every other click listener (the Kingdom row and currency cards listen on document)
+  window.addEventListener('click',e=>{ if(!e.isTrusted) return;
     // right after a window opens or closes, the screen under the finger has changed: ignore the late click completely
     if(Date.now()-modalFlip<450){ e.stopImmediatePropagation(); e.preventDefault(); return; }
     if(!ghost||Date.now()-ghost.t>800) return; if(Math.hypot(e.clientX-ghost.x,e.clientY-ghost.y)>40) return; e.stopImmediatePropagation(); e.preventDefault(); },true);
@@ -8760,7 +8761,7 @@ function openSettings(){ const s=S.settings, sky=S.realm==='sky';
   '<div class="btnrow"><button class="btn danger" id="resetBtn">Reset everything</button></div></section>'+
   '<section class="set"><h3>Privacy</h3><p class="note">Your kingdom is saved on this device. The game only goes online if you get a friend code in 👥 Friends: then your kingdom name and progress are shared with the people who have your code. No ads, no tracking, no account or email.</p>'+
   '<div class="btnrow"><button class="btn ghost" id="privBtn">Privacy policy</button>'+(S.fb&&S.fb.code?'<button class="btn ghost" id="delOnline">Delete my online data</button>':'')+'</div></section>'+
-  '<p class="note" id="verTxt">Slime Empire 9.0.1 · saves automatically every 10 seconds.</p>'+
+  '<p class="note" id="verTxt">Slime Empire 9.0.2 · saves automatically every 10 seconds.</p>'+
   '<section class="set" id="devBox" hidden><h3>Test tools</h3><p class="note">For testing only. These skip normal progress. Numbers can be typed like 1e15, 2.5M or 40B.</p>'+
   '<div class="devgrid">'+din('dvGoo','Goo','1e15','Add')+din('dvLv','Level','50','Set')+din('dvXp','XP','1000','Add')+din('dvAsc','Ascensions','10','Set')+din('dvJelly',RL().jelly,'500','Add')+din('dvDust','Stardust','25','Add')+din('dvEmb','Embers','5000','Add')+din('dvScl','Scales','50','Add')+'</div>'+
   '<div class="srow"><span>Time speed</span><div class="seg" id="devSpd">'+[1,10,100].map(v=>'<button data-v="'+v+'" aria-pressed="'+(devSpeed===v)+'">×'+v+'</button>').join('')+'</div></div>'+
@@ -9101,7 +9102,7 @@ function kingdomBadge(){ return (goalsOpen()?goalsClaimable():0)+(kqOpen()?kqCla
 function kingdomRow(){ const fr=Object.keys(FB.reqs||{}).length+giftCount(), fu=S.arts.slice(0,5).filter(n=>n>=3).length;
   return '<div class="kgrow">'+[['col','🏛️','Collection',fu],['hall','🏰','Hall',0],['fr','👥','Friends',fr],['card','📸','Card',0]].map(x=>'<button data-kg="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+(x[3]?' <i class="frdot">'+x[3]+'</i>':'')+'</button>').join('')+'</div>'; }
 function openKingdom(){ if(goalsOpen()) openLedger(); else { openModal('<h2 class="mh">📜 Kingdom</h2>'+kingdomRow()+'<p class="note">Goals, Kingdom Quests and the Daily Puzzle join this menu as your kingdom grows.</p>'); } }
-document.addEventListener('click',e=>{ const k=e.target.closest&&e.target.closest('[data-kg]'); if(!k) return; e.stopPropagation(); sfx('click'); const v=k.dataset.kg;
+document.addEventListener('click',e=>{ const k=e.target.closest&&e.target.closest('.kgrow [data-kg]'); if(!k) return; e.stopPropagation(); sfx('click'); const v=k.dataset.kg;
   if(v==='col'){ closeModal(); setTab('col'); } else if(v==='hall') openHall(); else if(v==='fr') openFriends(); else if(v==='card') openKingdomCard(); },true);
 
 // ---- what each currency is: tap it anywhere ----
